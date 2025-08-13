@@ -2,7 +2,7 @@
 unsafe extern "C" {
     static mut intercept_hook_point: Option<HookFn>;
 
-    pub fn syscall_no_intercept(num: isize, ...) -> isize;
+    pub fn syscall_no_intercept(num: usize, ...) -> isize;
 }
 
 /// Set syscall intercept hook function.
@@ -29,13 +29,13 @@ pub unsafe fn unset_hook_fn() {
 
 /// The type of hook function.
 pub type HookFn = extern "C" fn(
-    num: isize,
-    a0: isize,
-    a1: isize,
-    a2: isize,
-    a3: isize,
-    a4: isize,
-    a5: isize,
+    num: usize,
+    a0: usize,
+    a1: usize,
+    a2: usize,
+    a3: usize,
+    a4: usize,
+    a5: usize,
     result: &mut isize,
 ) -> InterceptResult;
 
