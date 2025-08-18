@@ -29,13 +29,13 @@ pub unsafe fn unset_hook_fn() {
 
 /// The type of hook function.
 pub type HookFn = extern "C" fn(
-    num: usize,
-    a0: usize,
-    a1: usize,
-    a2: usize,
-    a3: usize,
-    a4: usize,
-    a5: usize,
+    num: libc::c_long,
+    a0: libc::c_ulong,
+    a1: libc::c_ulong,
+    a2: libc::c_ulong,
+    a3: libc::c_ulong,
+    a4: libc::c_ulong,
+    a5: libc::c_ulong,
     result: &mut isize,
 ) -> InterceptResult;
 

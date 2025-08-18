@@ -5,7 +5,7 @@ use std::{
 
 use syscall_lib::{ProgramMemory, Syscall};
 
-use crate::syscall_exec;
+// use crate::syscall_exec;
 
 pub struct Host {
     stream: TcpStream,

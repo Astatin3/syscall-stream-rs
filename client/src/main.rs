@@ -1,14 +1,14 @@
-mod syscall_exec;
-
 use std::{
     io::{Read, Write},
     net::{TcpListener, TcpStream},
     thread,
 };
 
-use syscall_lib::{Message, ProgramMemory, Syscall};
+use syscall_lib::{Syscall, execute_syscall};
 
 fn main() {
+    println!("This program has PID: {}", std::process::id());
+
     let listener = TcpListener::bind("127.0.0.1:1234").unwrap();
 
     for stream in listener.incoming() {
@@ -43,7 +43,7 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
         //     Syscall::Write(..) => 0,
         //     _ => syscall_exec::execute_syscall(decoded),
         // };
-        let result = syscall_exec::execute_syscall(decoded);
+        let result = execute_syscall(decoded);
 
         println!("{:?}", result);
 

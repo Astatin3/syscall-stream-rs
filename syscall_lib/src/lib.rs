@@ -1,20 +1,103 @@
 mod create_syscall;
+mod kern_buffers;
 mod proxy_list;
 mod syscall;
+mod syscall_exec;
 mod syscall_num;
+mod types;
 
 const CONFIG: bincode::config::Configuration = bincode::config::standard();
 
 use std::{
     collections::HashMap,
+    fmt::Debug,
+    marker::PhantomData,
     sync::{Arc, Mutex},
 };
 
 use bincode::{Decode, Encode};
-pub use create_syscall::create_syscall;
-pub use proxy_list::syscall_should_proxy;
 pub use syscall::Syscall;
+pub use syscall_exec::execute_syscall;
 pub use syscall_num::Sysno;
+pub use types::*;
+
+// Type aliases for pointers to improve readability.
+// pub type Ptr<_> = libc::c_long;
+// pub type ConstPtr<_> = libc::c_long;
+// pub type Ptr<T> = T;
+// pub type ConstPtr<T> = T;
+
+// Placeholder structs for kernel-specific types not present in libc.
+// These are defined as opaque types for correct type checking in the enum.
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct AioContext;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct Iocb;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct IoEvent;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct IoUringParams;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct Mmsghdr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct GetcpuCache;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct RobustListHead;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct FutexWaitv;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct KexecSegment;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct CapUserHeaderT;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct CapUserDataT;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct Rlimit64;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct FileHandle;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct PerfEventAttr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct SchedAttr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct CloneArgs;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct BpfAttr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct Statx;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct Rseq;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct OpenHow;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct MountAttr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct LandlockRulesetAttr;
+// #[repr(C)]
+// #[derive(Debug, Clone, Copy)]
+// pub struct LandlockRule;
 
 #[derive(Debug, PartialEq, Eq, Encode, Decode)]
 pub enum Message {

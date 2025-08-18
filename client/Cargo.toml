@@ -5,4 +5,3 @@ edition = "2024"
 
 [dependencies]
 syscall_lib = { path = "../syscall_lib" }
-syscaller = "0.2.2"
