@@ -111,6 +111,16 @@ extern "C" fn hook(
 
     println!("{:?}", syscall);
 
+    if let Syscall::Unimplemented(_) = syscall {
+        unsafe {
+            set_hook_fn(hook);
+        }
+
+        return InterceptResult::Forward;
+    }
+
+    *result = unsafe { syscall.execute_syscall() };
+
     // unsafe {
     //     #[allow(static_mut_refs)]
     //     if let Some(host) = HOST.as_ref() {
@@ -122,5 +132,5 @@ extern "C" fn hook(
         set_hook_fn(hook);
     }
 
-    InterceptResult::Forward
+    InterceptResult::Hook
 }
