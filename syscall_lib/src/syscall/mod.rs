@@ -1,9 +1,10 @@
 use bincode::{Decode, Encode};
 
-use crate::{arch_types, types::*};
+use crate::{types, types::*};
 
 mod create;
 mod exec;
+mod proxy_list;
 
 impl Syscall {
     pub fn encode(&self) -> Vec<u8> {
@@ -45,11 +46,11 @@ pub enum Syscall {
     },
     Stat {
         path: StrRef,
-        statbuf: Ptr<arch_types::stat>,
+        statbuf: Ptr<types::stat>,
     },
     Fstat {
         fd: libc::c_uint,
-        statbuf: Ptr<arch_types::stat>,
+        statbuf: Ptr<types::stat>,
     },
     // Lstat {
     //     path: Buf<libc::c_char>,
@@ -935,9 +936,9 @@ pub enum Syscall {
     //     rqtp: Ptr<libc::timespec>,
     //     rmtp: Ptr<libc::timespec>,
     // },
-    // ExitGroup {
-    //     error_code: libc::c_int,
-    // },
+    ExitGroup {
+        error_code: libc::c_int,
+    },
     // EpollWait {
     //     epfd: libc::c_int,
     //     events: Ptr<libc::epoll_event>,

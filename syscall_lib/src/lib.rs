@@ -1,5 +1,3 @@
-mod arch_types;
-mod proxy_list;
 mod syscall;
 mod types;
 
@@ -15,6 +13,13 @@ use std::{
 use bincode::{Decode, Encode};
 pub use syscall::Syscall;
 pub use types::*;
+
+pub enum FwdType {
+    Local,
+    Remote,
+    Clone,
+    Force { return_code: libc::c_int },
+}
 
 // Type aliases for pointers to improve readability.
 // pub type Ptr<_> = libc::c_long;

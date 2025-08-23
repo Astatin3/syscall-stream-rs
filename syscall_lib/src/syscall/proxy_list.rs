@@ -1,4 +1,13 @@
-// use crate::{Syscall, syscall_num::Sysno};
+use crate::{FwdType, Syscall};
+
+impl Syscall {
+    pub fn get_fwd_type(&self) -> FwdType {
+        match self {
+            // Syscall::Close { fd }
+            _ => FwdType::Local,
+        }
+    }
+}
 
 // pub fn syscall_should_proxy(syscall: &Syscall) -> bool {
 //     match syscall {

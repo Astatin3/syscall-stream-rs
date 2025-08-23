@@ -4,7 +4,7 @@ use std::{
     thread,
 };
 
-use syscall_lib::{Syscall, execute_syscall};
+use syscall_lib::Syscall;
 
 fn main() {
     println!("This program has PID: {}", std::process::id());
@@ -43,7 +43,9 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
         //     Syscall::Write(..) => 0,
         //     _ => syscall_exec::execute_syscall(decoded),
         // };
-        let result = execute_syscall(decoded);
+        let result = unsafe { decoded.execute_syscall() };
+
+        // let result = 0;
 
         println!("{:?}", result);
 

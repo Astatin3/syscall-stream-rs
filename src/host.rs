@@ -3,7 +3,7 @@ use std::{
     net::TcpStream,
 };
 
-use syscall_lib::{ProgramMemory, Syscall};
+use syscall_lib::Syscall;
 
 // use crate::syscall_exec;
 

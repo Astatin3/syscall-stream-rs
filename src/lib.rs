@@ -85,10 +85,6 @@ extern "C" fn hook(
         }
     };
 
-    // if syscall_should_proxy(syscall_num) {
-    //     return InterceptResult::Forward;
-    // }
-
     unsafe {
         unset_hook_fn();
     }
@@ -96,22 +92,9 @@ extern "C" fn hook(
     let args = [arg0, arg1, arg2, arg3, arg4, arg5];
     let syscall = Syscall::from_syscall(syscall_num as libc::c_long, args).unwrap();
 
-    // if !syscall_should_proxy(&syscall) {
-    //     return InterceptResult::Forward;
-    // }
-
-    // Return if is print
-    // if syscall_num == libc::SYS_write as _ && arg0 == 1 {
-    //     return InterceptResult::Forward;
-    // }
-
-    // if syscall_num == libc::SYS_close as _ && arg0 == 1 {
-    //     return InterceptResult::Forward;
-    // }
-
-    println!("{:?}", syscall);
-
     if let Syscall::Unimplemented(_) = syscall {
+        println!("{:?}", syscall);
+
         unsafe {
             set_hook_fn(hook);
         }
@@ -120,6 +103,8 @@ extern "C" fn hook(
     }
 
     *result = unsafe { syscall.execute_syscall() };
+
+    println!("{:?} -> {}", syscall, result);
 
     // unsafe {
     //     #[allow(static_mut_refs)]

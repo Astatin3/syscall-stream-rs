@@ -1,5 +1,3 @@
-use std::mem::transmute;
-
 use crate::*;
 
 impl Syscall {
@@ -30,9 +28,9 @@ impl Syscall {
                 flags: args[1] as libc::c_int,
                 mode: args[2] as libc::c_int,
             },
-            libc::SYS_close => Syscall::Close {
-                fd: args[0] as libc::c_uint,
-            },
+            // libc::SYS_close => Syscall::Close {
+            //     fd: args[0] as libc::c_uint,
+            // },
             libc::SYS_stat => Syscall::Stat {
                 path: StrRef::new(args[0]),
                 statbuf: Ptr::new(args[1]),
@@ -55,14 +53,14 @@ impl Syscall {
             //         offset: args[1] as libc::off_t,
             //         whence: args[2] as libc::c_uint,
             //     },
-            libc::SYS_mmap => Syscall::Mmap {
-                addr: PtrVoid(args[0]),
-                len: args[1] as libc::size_t,
-                prot: args[2] as libc::c_int,
-                flags: args[3] as libc::c_int,
-                fd: args[4] as libc::c_int,
-                offset: args[5] as libc::off_t,
-            },
+            // libc::SYS_mmap => Syscall::Mmap {
+            //     addr: PtrVoid(args[0]),
+            //     len: args[1] as libc::size_t,
+            //     prot: args[2] as libc::c_int,
+            //     flags: args[3] as libc::c_int,
+            //     fd: args[4] as libc::c_int,
+            //     offset: args[5] as libc::off_t,
+            // },
             //     libc::SYS_mprotect => Syscall::Mprotect {
             //         addr: args[0] as Ptr<libc::c_void>,
             //         len: args[1] as libc::size_t,
@@ -925,9 +923,9 @@ impl Syscall {
             //         rqtp: args[2] as ConstPtr<libc::timespec>,
             //         rmtp: args[3] as Ptr<libc::timespec>,
             //     },
-            //     libc::SYS_exit_group => Syscall::ExitGroup {
-            //         error_code: args[0] as libc::c_int,
-            //     },
+            libc::SYS_exit_group => Syscall::ExitGroup {
+                error_code: args[0] as libc::c_int,
+            },
             //     libc::SYS_epoll_wait => Syscall::EpollWait {
             //         epfd: args[0] as libc::c_int,
             //         events: args[1] as Ptr<libc::epoll_event>,

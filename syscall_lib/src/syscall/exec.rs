@@ -71,8 +71,6 @@ use syscaller::{syscall0, syscall1, syscall2, syscall3, syscall4, syscall5, sysc
 //     }
 // }
 
-use libc::{c_long, c_ulong};
-
 // The Syscall enum and type aliases from the previous response are assumed to be present here.
 #[allow(unused_unsafe, unsafe_op_in_unsafe_fn)]
 impl Syscall {
@@ -411,7 +409,9 @@ impl Syscall {
             //     Syscall::ClockNanosleep(arg0, arg1, arg2, arg3) => unsafe {
             //         syscall4(230, arg0, arg1, arg2, arg3)
             //     },
-            //     Syscall::ExitGroup(arg0) => unsafe { syscall1(231, arg0) },
+            Syscall::ExitGroup { error_code } => unsafe {
+                syscall1(libc::SYS_exit_group as usize, *error_code as usize)
+            },
             //     Syscall::EpollWait(arg0, arg1, arg2, arg3) => unsafe {
             //         syscall4(232, arg0, arg1, arg2, arg3)
             //     },
