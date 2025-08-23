@@ -33,7 +33,7 @@ impl<T: Debug> Debug for Buf<T> {
 }
 
 impl<T: Debug> AsPtr for Buf<T> {
-    fn as_ptr(&self) -> usize {
-        self.0 as usize
+    fn as_ptr(&self) -> libc::c_ulong {
+        self.0 as libc::c_ulong
     }
 }

@@ -20,7 +20,7 @@ impl Debug for PtrVoid {
 }
 
 impl AsPtr for PtrVoid {
-    fn as_ptr(&self) -> usize {
-        self.0 as usize
+    fn as_ptr(&self) -> libc::c_ulong {
+        self.0 as libc::c_ulong
     }
 }

@@ -1,13 +1,33 @@
+use std::ffi::CString;
+use std::io;
+use std::net::TcpListener;
+use std::time::Duration;
 use std::{
     io::{Read, Write},
-    net::{TcpListener, TcpStream},
+    net::TcpStream,
     thread,
 };
 
+use log::{error, info, trace};
+use nix::libc::{self, MAP_ANONYMOUS, MAP_PRIVATE, PROT_READ, PROT_WRITE, user_regs_struct};
+use nix::unistd::Pid;
+use subprocess::{Popen, PopenConfig, Redirection};
 use syscall_lib::Syscall;
+use syscalls::Sysno;
 
-fn main() {
-    println!("This program has PID: {}", std::process::id());
+use crate::proc::UserProcess;
+
+mod proc;
+mod sleeper;
+
+fn main() -> io::Result<()> {
+    pretty_env_logger::formatted_builder()
+        .filter_level(log::LevelFilter::Trace)
+        .init();
+
+    log::info!("This program has PID: {}", std::process::id());
+
+    // run()?;
 
     let listener = TcpListener::bind("127.0.0.1:1234").unwrap();
 
@@ -16,15 +36,19 @@ fn main() {
 
         thread::spawn(move || {
             let _ = handle_connection(&mut stream);
-            println!("Connection from {} closed", stream.peer_addr().unwrap());
+            info!("Connection from {} closed", stream.peer_addr().unwrap());
         });
     }
+
+    Ok(())
 }
 
 fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
-    println!("Got connection from {}", stream.peer_addr()?);
+    info!("Got connection from {}", stream.peer_addr()?);
 
     // let mut memory = ProgramMemory::default();
+
+    let puppet = create_new_proc();
 
     loop {
         let mut size_buf = [0u8; 4];
@@ -35,19 +59,38 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
 
         stream.read_exact(&mut buf)?;
 
-        let decoded = Syscall::decode(&buf).unwrap();
+        let syscall = Syscall::decode(&buf).unwrap();
 
-        println!("{:?} -> ", decoded);
+        trace!("{:?}", syscall);
 
         // let result = match decoded {
         //     Syscall::Write(..) => 0,
         //     _ => syscall_exec::execute_syscall(decoded),
         // };
-        let result = unsafe { decoded.execute_syscall() };
+
+        let args = syscall.to_syscall_args();
+
+        let result = puppet.sys_call(
+            args[0], args[1], args[2], args[3], args[4], args[5], args[6],
+        );
+
+        let result = match result {
+            Ok(n) => n,
+            Err(e) => {
+                error!("Error: {}", e.to_string());
+                return Ok(());
+            }
+        };
+
+        let result = result.rax;
+
+        // let result: u64 = result.unwrap().rax;
+
+        // result.r
 
         // let result = 0;
 
-        println!("{:?}", result);
+        trace!("{:?} -> {:?}", syscall, result);
 
         let bytes: [u8; 8] = result.to_be_bytes();
         stream.write_all(&bytes)?;
@@ -85,3 +128,63 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
         // println!("{:?}", decoded);
     }
 }
+
+fn create_new_proc() -> UserProcess {
+    //TODO: Improve
+    let mut p = Popen::create(
+        &["sleep", "9999999999s"],
+        PopenConfig {
+            // stdout: Redirection::Pipe,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    let pid = Pid::from_raw(p.pid().unwrap() as libc::pid_t);
+
+    // Attach to the process
+    UserProcess::attach(pid).unwrap()
+}
+
+// fn run() -> io::Result<()> {
+//     // Refactor out the expect later, but the input should never fail because we know the input does not contain an internal 0 byte.
+//     let output_message = CString::new("/tmp").expect("CString::new failed");
+
+//     // We want the bytes of the Cstring.
+//     let output_message = output_message.as_bytes();
+
+//     // Allocate 8 bytes of data, i64 is 8 bytes
+//     let mut user_memory = user_process
+//         .allocate_memory(
+//             0,
+//             output_message.len() as u64,
+//             (PROT_READ | PROT_WRITE) as u64,
+//             (MAP_PRIVATE | MAP_ANONYMOUS) as u64,
+//             u64::MAX,
+//             0,
+//         )
+//         .unwrap();
+
+//     log::info!("UserMemory Result Address: {:#X}", user_memory.address());
+
+//     // Read the memory and demonstrate it is zero'd out
+//     let read = user_process
+//         .read_user_memory(&user_memory, user_memory.len() as usize)
+//         .unwrap();
+//     log::info!("Allocated Memory: {:?}", read);
+
+//     // Write to the memory out cstring
+//     user_process
+//         .write_user_memory(&mut user_memory, 0, output_message)
+//         .unwrap();
+
+//     // We can check if the call succeeded by the resultant rax value.
+//     let result = user_process
+//         .sys_call(Sysno::chdir, user_memory.address(), 0, 0, 0, 0, 0)
+//         .unwrap()
+//         .rax;
+
+//     log::info!("Result {result:?}");
+
+//     Ok(())
+// }

@@ -16,5 +16,5 @@ pub use x86_64::*;
 const MAX_STR_LEN: usize = 30;
 
 pub trait AsPtr {
-    fn as_ptr(&self) -> usize;
+    fn as_ptr(&self) -> libc::c_ulong;
 }

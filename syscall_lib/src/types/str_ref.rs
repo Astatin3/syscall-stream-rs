@@ -39,7 +39,7 @@ impl Debug for StrRef {
 }
 
 impl AsPtr for StrRef {
-    fn as_ptr(&self) -> usize {
-        self.0 as usize
+    fn as_ptr(&self) -> libc::c_ulong {
+        self.0 as libc::c_ulong
     }
 }

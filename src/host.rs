@@ -43,10 +43,10 @@ impl Host {
         let mut response = [0u8; 8];
         self.reader.read_exact(&mut response).unwrap();
 
-        let response = isize::from_be_bytes(response);
+        let response = u64::from_be_bytes(response);
 
         println!("{:?}", response);
 
-        response
+        response as isize
     }
 }

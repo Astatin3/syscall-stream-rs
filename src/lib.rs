@@ -19,17 +19,17 @@ static mut HOST: Option<Mutex<Host>> = None;
 
 #[ctor::ctor]
 fn start() {
-    // unsafe {
-    //     HOST = Some({
-    //         match Host::new() {
-    //             Ok(host) => Mutex::new(host),
-    //             Err(e) => {
-    //                 eprintln!("Failed to connect to server: {}", e);
-    //                 exit(1);
-    //             }
-    //         }
-    //     });
-    // }
+    unsafe {
+        HOST = Some({
+            match Host::new() {
+                Ok(host) => Mutex::new(host),
+                Err(e) => {
+                    eprintln!("Failed to connect to server: {}", e);
+                    exit(1);
+                }
+            }
+        });
+    }
 
     unsafe { set_hook_fn(hook) };
 }
@@ -102,16 +102,16 @@ extern "C" fn hook(
         return InterceptResult::Forward;
     }
 
-    *result = unsafe { syscall.execute_syscall() };
+    // *result = unsafe { syscall.execute_syscall() };
+
+    unsafe {
+        #[allow(static_mut_refs)]
+        if let Some(host) = HOST.as_ref() {
+            *result = host.lock().unwrap().execute(&syscall);
+        }
+    }
 
     println!("{:?} -> {}", syscall, result);
-
-    // unsafe {
-    //     #[allow(static_mut_refs)]
-    //     if let Some(host) = HOST.as_ref() {
-    //         *result = host.lock().unwrap().execute(&syscall);
-    //     }
-    // }
 
     unsafe {
         set_hook_fn(hook);

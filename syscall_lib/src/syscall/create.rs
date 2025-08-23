@@ -923,9 +923,9 @@ impl Syscall {
             //         rqtp: args[2] as ConstPtr<libc::timespec>,
             //         rmtp: args[3] as Ptr<libc::timespec>,
             //     },
-            libc::SYS_exit_group => Syscall::ExitGroup {
-                error_code: args[0] as libc::c_int,
-            },
+            // libc::SYS_exit_group => Syscall::ExitGroup {
+            //     error_code: args[0] as libc::c_int,
+            // },
             //     libc::SYS_epoll_wait => Syscall::EpollWait {
             //         epfd: args[0] as libc::c_int,
             //         events: args[1] as Ptr<libc::epoll_event>,
