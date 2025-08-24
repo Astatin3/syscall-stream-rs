@@ -6,7 +6,6 @@ const CONFIG: bincode::config::Configuration = bincode::config::standard();
 use std::{
     collections::HashMap,
     fmt::Debug,
-    marker::PhantomData,
     sync::{Arc, Mutex},
 };
 

@@ -10,6 +10,7 @@ use std::{
 
 use log::{error, info, trace};
 use nix::libc::{self, MAP_ANONYMOUS, MAP_PRIVATE, PROT_READ, PROT_WRITE, user_regs_struct};
+use nix::sys::ptrace;
 use nix::unistd::Pid;
 use subprocess::{Popen, PopenConfig, Redirection};
 use syscall_lib::Syscall;
@@ -61,7 +62,7 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
 
         let syscall = Syscall::decode(&buf).unwrap();
 
-        trace!("{:?}", syscall);
+        // trace!("{:?}", syscall);
 
         // let result = match decoded {
         //     Syscall::Write(..) => 0,
@@ -82,13 +83,17 @@ fn handle_connection(stream: &mut TcpStream) -> Result<(), std::io::Error> {
             }
         };
 
-        let result = result.rax;
+        // ptrace:;
+
+        let result = result.gs as i64;
 
         // let result: u64 = result.unwrap().rax;
 
         // result.r
 
         // let result = 0;
+
+        // ptrace::
 
         trace!("{:?} -> {:?}", syscall, result);
 

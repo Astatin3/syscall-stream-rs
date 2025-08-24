@@ -1,4 +1,5 @@
 use bincode::{Decode, Encode};
+use log::error;
 
 use crate::{types, types::*};
 
@@ -12,11 +13,19 @@ impl Syscall {
     }
 
     pub fn decode(bytes: &[u8]) -> Option<Self> {
-        if let Ok((decoded, _)) = bincode::decode_from_slice(&bytes[..], crate::CONFIG) {
-            Some(decoded)
-        } else {
-            None
+        match bincode::decode_from_slice(&bytes[..], crate::CONFIG) {
+            Ok((decoded, _)) => Some(decoded),
+            Err(e) => {
+                error!("Decoding error: {}", e);
+                None
+            }
         }
+
+        // if let Ok((decoded, _)) = bincode::decode_from_slice(&bytes[..], crate::CONFIG) {
+        //     Some(decoded)
+        // } else {
+        //     None
+        // }
     }
 }
 

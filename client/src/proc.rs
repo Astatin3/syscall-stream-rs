@@ -196,7 +196,7 @@ impl UserProcess {
         r8: u64,
         r9: u64,
     ) -> HostResult<user_regs_struct> {
-        log::trace!("UserProcess {} Syscall: {:#?}", self.pid, sys_call);
+        // log::trace!("UserProcess {} Syscall: {:#?}", self.pid, sys_call);
         let syscall_instruction = [0x0Fu8, 0x05u8];
 
         // Cache original registers, original instruction pointer (rip), and the original instructions

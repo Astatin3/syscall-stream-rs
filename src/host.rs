@@ -43,7 +43,7 @@ impl Host {
         let mut response = [0u8; 8];
         self.reader.read_exact(&mut response).unwrap();
 
-        let response = u64::from_be_bytes(response);
+        let response = i64::from_be_bytes(response);
 
         println!("{:?}", response);
 
